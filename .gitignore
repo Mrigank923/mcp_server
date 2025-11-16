@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+migrations/
+instance/
+tests/__pycache__/
+tests/*.pyc
+coverage
+.coverage

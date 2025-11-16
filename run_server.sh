@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # quick start: run redis with docker and start the server
 
-
+docker compose up --build
 docker run -d --name mcp-redis -p 6379:6379 redis:latest
 
 

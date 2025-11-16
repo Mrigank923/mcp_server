@@ -1,8 +1,8 @@
 from typing import Any, Dict, Optional, List
-
 from app.adapters.ccxt_adapter import CCXTAdapter
 from app.cache.redis_cache import get as redis_get, set as redis_set
-from app.config import settings
+from app.config import settings, ExchangeEnum
+from app.utils.errors import ExchangeNotSupportedError
 
 
 class MarketService:
@@ -16,7 +16,14 @@ class MarketService:
     """
 
     def __init__(self, exchange: Optional[str] = None):
-        self.exchange = exchange or settings.DEFAULT_EXCHANGE
+        exch = exchange or settings.DEFAULT_EXCHANGE.value
+        # normalize to string
+        if isinstance(exch, ExchangeEnum):
+            exch = exch.value
+        if exch not in settings.SUPPORTED_EXCHANGES:
+            raise ExchangeNotSupportedError(f"Exchange '{exch}' is not supported.")
+        self.exchange = exch
+
 
     # ----------------------------------------------------------------------
     #   TICKER

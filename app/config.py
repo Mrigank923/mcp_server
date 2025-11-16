@@ -1,5 +1,14 @@
 import os
 from pydantic import BaseModel
+from enum import Enum
+from typing import ClassVar, Set
+
+
+class ExchangeEnum(str, Enum):
+    BINANCE = "binance"
+    OKX = "okx"
+    COINBASEPRO = "coinbasepro"
+    KRAKEN = "kraken"
 
 
 class Settings(BaseModel):
@@ -15,8 +24,11 @@ class Settings(BaseModel):
     # CCXT
     CCXT_RATE_LIMIT: bool = True
 
-    # Default exchange for endpoints
-    DEFAULT_EXCHANGE: str = os.getenv("DEFAULT_EXCHANGE", "binance")
+   # Default exchange for endpoints
+    DEFAULT_EXCHANGE: ExchangeEnum = ExchangeEnum.BINANCE
+
+    # Supported exchanges (for validation)
+    SUPPORTED_EXCHANGES: ClassVar[Set[str]] = {e.value for e in ExchangeEnum}
 
     class Config:
         arbitrary_types_allowed = True
