@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+ccxt
+aioredis
+redis>=4.6.0
+tenacity
+httpx
+pytest
+pytest-asyncio
