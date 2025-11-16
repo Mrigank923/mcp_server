@@ -1,6 +1,10 @@
 # MCP Server
 
-This repository contains a small FastAPI-based microservice ("MCP Server") that exposes market data endpoints (ticker, ohlcv, orderbook, trades). It uses a pluggable `MarketService` backend (ccxt adapter is included), and an async Redis cache for short-term caching.
+A compact FastAPI microservice that exposes market data endpoints (ticker, OHLCV, orderbook, trades) backed by a pluggable `MarketService` and an async Redis cache.
+It uses a pluggable `MarketService` backend (ccxt adapter is included), and an async Redis cache for short-term caching.
+
+This README documents project structure, how to set up and run locally, configuration env vars, API details, schema types, testing, known compatibility notes, and assumptions made during development.
+
 
 ## Goals & approach
 
@@ -9,48 +13,6 @@ This repository contains a small FastAPI-based microservice ("MCP Server") that 
 - Use an async Redis client (`redis.asyncio`) to cache responses and share state across workers/processes.
 - Use `ccxt` as the adapter to fetch market data from exchanges; the adapter is wrapped in `app/adapters/ccxt_adapter.py` and used by `app/services/market_service.py`.
 
-## Repository layout
-
-```
-mcp_server/
-├─ app/
-│  ├─ api/v1/endpoints.py        # FastAPI routes (mounted at /api/v1)
-│  ├─ cache/redis_cache.py       # async redis helper (init/get/set/close)
-│  ├─ services/market_service.py # service that talks to adapters and cache
-│  ├─ adapters/ccxt_adapter.py   # ccxt-based exchange wrapper
-│  ├─ config.py                  # pydantic settings for env vars
-│  └─ main.py                    # FastAPI app creation + startup/shutdown hooks
-├─ requirements.txt
-├─ run_server.sh
-├─ Dockerfile
-└─ tests/
-```
-
-## API Endpoints
-
-All endpoints are mounted under the prefix `/api/v1` in `app/main.py`.
-
-- GET `/` — Health check (returns `{ "status": "ok" }`).
-- GET `/api/v1/ticker` — Query params: `symbol` (required), `exchange` (optional). Returns ticker data.
-- GET `/api/v1/ohlcv` — Query params: `symbol` (required), `exchange` (optional), `timeframe` (default `1m`), `since` (opt, ms), `limit` (default 100).
-- GET `/api/v1/orderbook` — Query params: `symbol` (required), `exchange` (optional), `limit` (default 50).
-- GET `/api/v1/trades` — Query params: `symbol` (required), `exchange` (optional), `limit` (default 50).
-
-Example (ticker):
-
-```bash
-curl 'http://localhost:8000/api/v1/ticker?symbol=BTC%2FUSDT&exchange=binance'
-```
-
-Notes:
-- Errors from the service layer are returned as HTTP 502 (Bad Gateway) with the exception string in the `detail` field.
-- The API is synchronous from the client's point-of-view but implemented with async handlers.
-
-# MCP Server
-
-A compact FastAPI microservice that exposes market data endpoints (ticker, OHLCV, orderbook, trades) backed by a pluggable `MarketService` and an async Redis cache.
-
-This README documents project structure, how to set up and run locally, configuration env vars, API details, schema types, testing, known compatibility notes, and assumptions made during development.
 
 ## Quick summary
 
@@ -110,6 +72,8 @@ curl 'http://localhost:8000/api/v1/ticker?symbol=BTC%2FUSDT&exchange=binance'
 
 Error behavior
 - If the service layer raises an exception, endpoints return HTTP 502 with the exception message in `detail`.
+- The API is synchronous from the client's point-of-view but implemented with async handlers.
+
 
 ## Schemas
 
